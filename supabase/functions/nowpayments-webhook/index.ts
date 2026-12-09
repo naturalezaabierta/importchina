@@ -42,13 +42,37 @@ Deno.serve(async (req) => {
   }
 
   const secret = Deno.env.get("NOWPAYMENTS_IPN_SECRET");
-  if (!secret) return json({ error: "ipn_secret_missing" }, 500);
-
   const signature = req.headers.get("x-nowpayments-sig") ?? "";
-  const expected = await hmacSha512Hex(secret, JSON.stringify(sortDeep(payload)));
-  if (!signature || signature.toLowerCase() !== expected.toLowerCase()) {
-    return json({ error: "invalid_signature" }, 401);
+  let verified = false;
+
+  if (secret && signature) {
+    const expected = await hmacSha512Hex(secret, JSON.stringify(sortDeep(payload)));
+    verified = signature.toLowerCase() === expected.toLowerCase();
   }
+
+  // Respaldo: si la firma no coincide (por ejemplo, secreto IPN rotado),
+  // se confirma el pago consultando la API de NOWPayments con nuestra clave.
+  if (!verified && payload.payment_id) {
+    const apiKey = Deno.env.get("NOWPAYMENTS_API_KEY");
+    if (apiKey) {
+      try {
+        const res = await fetch(`https://api.nowpayments.io/v1/payment/${payload.payment_id}`, {
+          headers: { "x-api-key": apiKey },
+        });
+        if (res.ok) {
+          const real = await res.json();
+          if (String(real.order_id) === String(payload.order_id)) {
+            payload = { ...payload, ...real };
+            verified = true;
+          }
+        }
+      } catch {
+        // sin respaldo disponible
+      }
+    }
+  }
+
+  if (!verified) return json({ error: "invalid_signature" }, 401);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,

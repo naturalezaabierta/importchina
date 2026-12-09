@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3b">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · China Freight Secrets</title>
+<link rel="icon" href="../portada-china-freight-secrets.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================ LOGIN ============================ -->
+<div id="loginView" class="login-wrap" hidden>
+  <div class="login-card">
+    <a class="brand" href="../index.html">CHINA <span>FREIGHT</span> SECRETS</a>
+    <h1>Panel de ventas</h1>
+    <p class="sub">Acceso exclusivo del equipo. Gestiona pedidos y descargas.</p>
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Correo</label>
+      <input id="loginEmail" type="email" autocomplete="username" required placeholder="tu@correo.com">
+      <label for="loginPass">Contraseña</label>
+      <input id="loginPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+      <div style="margin-top:18px"><button class="btn primary full" type="submit" id="loginBtn">ENTRAR AL PANEL</button></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <p style="margin-top:14px;text-align:center"><button type="button" class="btn ghost sm" id="forgotBtn">Olvidé mi contraseña</button></p>
+    </form>
+  </div>
+</div>
+
+<!-- ============================ APP ============================ -->
+<div id="appView" class="shell" hidden>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="../index.html">CHINA <span>FREIGHT</span> SECRETS</a>
+    <button class="nav-item active" data-view="resumen"><span class="ico">📊</span> Resumen</button>
+    <button class="nav-item" data-view="pedidos"><span class="ico">🧾</span> Pedidos <span class="nav-badge" id="pendingBadge" hidden>0</span></button>
+    <button class="nav-item" data-view="ajustes"><span class="ico">⚙️</span> Ajustes</button>
+    <a class="nav-item" href="../index.html" target="_blank" rel="noopener"><span class="ico">🌐</span> Ver tienda</a>
+    <div class="spacer"></div>
+    <div class="who" id="whoami">—</div>
+    <button class="logout" id="logoutBtn">Cerrar sesión</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn ghost sm menu-btn" id="menuBtn">☰</button>
+        <div>
+          <h1 id="viewTitle">Resumen</h1>
+          <div class="meta" id="viewMeta">—</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" id="refreshBtn">↻ Actualizar</button>
+        <button class="btn primary sm" id="newSaleBtn">+ Registrar venta</button>
+      </div>
+    </div>
+
+    <!-- ------------------------------ RESUMEN -->
+    <section id="view-resumen">
+      <div class="kpis">
+        <div class="kpi accent">
+          <div class="k">Ingresos del mes</div>
+          <div class="v" id="kpiRevenue">—</div>
+          <div class="d" id="kpiRevenueSub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Pedidos del mes</div>
+          <div class="v" id="kpiOrders">—</div>
+          <div class="d" id="kpiOrdersSub">—</div>
+        </div>
+        <div class="kpi alert">
+          <div class="k">Por revisar</div>
+          <div class="v" id="kpiPending">—</div>
+          <div class="d">Pagos esperando verificación</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Conversión</div>
+          <div class="v" id="kpiConv">—</div>
+          <div class="d">Aprobados / creados · 30 días</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Ventas de los últimos 14 días</h2>
+          <svg id="chart" class="chart" viewBox="0 0 640 190" preserveAspectRatio="none"></svg>
+          <div class="legend">
+            <span><i style="background:#0874cf"></i>Ingresos aprobados (USD)</span>
+            <span><i style="background:#ffc928"></i>Pedidos recibidos</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Métodos de pago (30 días)</h2>
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Últimos pedidos</h2>
+          <div class="mini-list" id="recent"></div>
+        </div>
+        <div class="card">
+          <h2>Estado de la tienda</h2>
+          <div class="kv" id="storeStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------ PEDIDOS -->
+    <section id="view-pedidos" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="q">Buscar</label>
+            <input id="q" type="text" placeholder="Código, nombre, correo, teléfono o referencia">
+          </div>
+          <div class="field">
+            <label for="fStatus">Estado</label>
+            <select id="fStatus">
+              <option value="">Todos</option>
+              <option value="pending">Pendiente de pago</option>
+              <option value="verifying">En verificación</option>
+              <option value="approved">Aprobado</option>
+              <option value="rejected">Rechazado</option>
+              <option value="expired">Expirado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fMethod">Método</label>
+            <select id="fMethod">
+              <option value="">Todos</option>
+              <option value="pago_movil">Pago Móvil</option>
+              <option value="crypto">Cripto</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fFrom">Desde</label>
+            <input id="fFrom" type="date">
+          </div>
+          <div class="field">
+            <label for="fTo">Hasta</label>
+            <input id="fTo" type="date">
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn ghost sm" id="clearFilters" type="button">Limpiar</button>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn ghost sm" id="exportBtn" type="button">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th><th>Fecha</th><th>Cliente</th><th>Método</th>
+                <th>Monto</th><th>Referencia</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+          <div class="empty" id="emptyOrders" hidden>No hay pedidos con esos filtros.</div>
+        </div>
+        <div class="pager">
+          <span id="pagerInfo">—</span>
+          <div class="btns">
+            <button class="btn ghost sm" id="prevPage" type="button">← Anterior</button>
+            <button class="btn ghost sm" id="nextPage" type="button">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------ AJUSTES -->
+    <section id="view-ajustes" hidden>
+      <form id="settingsForm">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="section-title">Producto y precios</div>
+            <label for="sProduct">Nombre del producto</label>
+            <input id="sProduct" type="text">
+            <div class="inline" style="margin-top:12px">
+              <div><label for="sPrice">Precio actual (USD)</label><input id="sPrice" type="number" step="0.01" min="0"></div>
+              <div><label for="sRegular">Precio regular (USD)</label><input id="sRegular" type="number" step="0.01" min="0"></div>
+            </div>
+            <label for="sOfferEnd">Fin de la oferta</label>
+            <input id="sOfferEnd" type="date">
+            <p class="muted" style="font-size:.78rem;margin:8px 0 0">El precio se aplica a los pedidos nuevos; los ya creados conservan su monto.</p>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Tasa y Pago Móvil</div>
+            <label for="sRate">Tasa (Bs por 1 USD)</label>
+            <div class="inline">
+              <div><input id="sRate" type="number" step="0.01" min="0"></div>
+              <button class="btn blue sm" type="button" id="fetchRateBtn">Traer tasa BCV</button>
+            </div>
+            <p class="muted" style="font-size:.76rem;margin:6px 0 0" id="rateInfo">—</p>
+            <label for="sBank">Banco</label><input id="sBank" type="text">
+            <div class="inline" style="margin-top:12px">
+              <div><label for="sPhone">Teléfono</label><input id="sPhone" type="text"></div>
+              <div><label for="sId">Cédula / RIF</label><input id="sId" type="text"></div>
+            </div>
+            <label for="sHolder">Titular (opcional)</label><input id="sHolder" type="text">
+            <label for="sConcept">Concepto</label><input id="sConcept" type="text">
+          </div>
+
+          <div class="card">
+            <div class="section-title">Métodos de pago</div>
+            <label class="switch"><input id="sPmEnabled" type="checkbox"> Pago Móvil habilitado</label>
+            <label class="switch"><input id="sCryptoEnabled" type="checkbox"> Criptomonedas habilitado</label>
+            <label class="switch"><input id="sNowpayments" type="checkbox"> Pasarela NOWPayments activa</label>
+            <p class="muted" style="font-size:.78rem;margin:8px 0 0">La API key de NOWPayments se guarda como secreto en Supabase, nunca en esta página.</p>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Contacto y entrega</div>
+            <label for="sWhatsapp">WhatsApp de soporte</label><input id="sWhatsapp" type="text" placeholder="+584128925431">
+            <label for="sEmail">Correo de soporte</label><input id="sEmail" type="email">
+            <label for="sWindow">Ventana de descarga (horas)</label><input id="sWindow" type="number" min="1" max="720">
+            <div style="margin-top:16px"><button class="btn primary full" type="submit" id="saveSettingsBtn">GUARDAR AJUSTES</button></div>
+            <p class="form-error" id="settingsError" role="alert"></p>
+            <p class="form-ok" id="settingsOk" role="status"></p>
+          </div>
+
+          <div class="card full">
+            <div class="section-title">Seguridad</div>
+            <div class="inline">
+              <div><label for="newPass">Nueva contraseña</label><input id="newPass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+              <button class="btn ghost sm" type="button" id="changePassBtn">Cambiar contraseña</button>
+            </div>
+            <p class="form-error" id="passError" role="alert"></p>
+            <p class="form-ok" id="passOk" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- ============================ DRAWER ============================ -->
+<div id="overlay" class="overlay" hidden></div>
+<aside id="drawer" class="drawer" hidden aria-label="Detalle del pedido">
+  <div class="drawer-head">
+    <div>
+      <h3 id="dCode">—</h3>
+      <div class="muted" style="font-size:.8rem" id="dDate">—</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill pending" id="dPill"><span class="dot"></span><span id="dPillText">—</span></span>
+      <button class="x" id="closeDrawer" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+  <div class="drawer-foot" id="dFoot"></div>
+</aside>
+
+<!-- ============================ NUEVA VENTA ============================ -->
+<div id="saleOverlay" class="overlay" hidden></div>
+<aside id="saleDrawer" class="drawer" hidden aria-label="Registrar venta">
+  <div class="drawer-head">
+    <div><h3>Registrar venta manual</h3><div class="muted" style="font-size:.8rem">Para pagos recibidos por fuera de la web</div></div>
+    <button class="x" id="closeSale" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="drawer-body">
+    <form id="saleForm">
+      <label for="mName">Nombre del comprador</label><input id="mName" type="text" required>
+      <label for="mEmail">Correo</label><input id="mEmail" type="email" required>
+      <label for="mPhone">WhatsApp</label><input id="mPhone" type="text">
+      <label for="mMethod">Método</label>
+      <select id="mMethod"><option value="pago_movil">Pago Móvil</option><option value="crypto">Cripto</option></select>
+      <label for="mAmount">Monto USD</label><input id="mAmount" type="number" step="0.01" min="0">
+      <label for="mRef">Referencia / nota del pago</label><textarea id="mRef"></textarea>
+      <p class="form-error" id="saleError" role="alert"></p>
+      <div style="margin-top:16px"><button class="btn primary full" type="submit" id="saleBtn">REGISTRAR Y APROBAR</button></div>
+    </form>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+<div id="boot" class="loading-screen"><span class="spinner" style="border-color:#cdd9e6;border-top-color:#0874cf"></span><span>Cargando panel…</span></div>
+
+<script src="../vendor/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

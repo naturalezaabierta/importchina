@@ -138,7 +138,18 @@ window.CFS_CONFIG = {
 Subir `index.html`, `pedido.html`, `admin/`, `assets/`, `vendor/` al repositorio.
 GitHub Pages ya está activo en la rama `main`.
 
-## Correo de entrega
+## Entrega al comprador (sin correo)
+
+No hace falta proveedor de correo. Al aprobar un pago:
+
+1. La descarga se habilita al instante en la página del pedido (si la tiene abierta, se descarga sola).
+2. El enlace personal `pedido.html?t=…` queda guardado en el navegador del comprador y funciona 7 días.
+3. En el panel, **📲 Enviar mi guía por WhatsApp** abre la conversación con el mensaje y el enlace listos.
+
+El correo es opcional: actívalo en **Ajustes → Enviar el PDF por correo al aprobar** solo cuando tengas
+un proveedor configurado (Brevo o Resend).
+
+## Correo de entrega (opcional)
 
 Al aprobar un pago (o al confirmarse un pago cripto), la función `send-delivery` envía al comprador
 un correo con el enlace de descarga firmado (7 días). Soporta **Brevo**, **Resend** o SMTP.

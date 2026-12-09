@@ -108,14 +108,21 @@ Deno.serve(async (req) => {
   // Si el pago cripto confirma, envía el correo con el enlace de descarga.
   if (paid) {
     try {
-      await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-delivery`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-        },
-        body: JSON.stringify({ order_id: order.id }),
-      });
+      const { data: settings } = await supabase
+        .from("app_settings")
+        .select("email_enabled")
+        .eq("id", 1)
+        .maybeSingle();
+      if (settings?.email_enabled) {
+        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-delivery`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+          },
+          body: JSON.stringify({ order_id: order.id }),
+        });
+      }
     } catch {
       // el correo se puede reenviar desde el panel
     }

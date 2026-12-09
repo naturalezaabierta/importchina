@@ -105,6 +105,22 @@ Deno.serve(async (req) => {
 
   await supabase.from("orders").update(patch).eq("id", order.id);
 
+  // Si el pago cripto confirma, envía el correo con el enlace de descarga.
+  if (paid) {
+    try {
+      await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-delivery`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        },
+        body: JSON.stringify({ order_id: order.id }),
+      });
+    } catch {
+      // el correo se puede reenviar desde el panel
+    }
+  }
+
   await supabase.from("order_events").insert({
     order_id: order.id,
     type: `crypto_${paymentStatus || "update"}`,

@@ -1,10 +1,13 @@
 # --- Archivos que NUNCA deben publicarse ---
 # El PDF del producto vive en Supabase Storage (bucket privado `product`).
 guia-china-freight-secrets.pdf
+guia-china-freight-secrets-v2.pdf
 China_Freight_Secrets_Landing_Page.zip
 datos ingreso supabase.docx
+token github y nowpayments.docx
 ~$*
 _privado/
+_*
 
 # --- Entorno local / herramientas ---
 node_modules/
@@ -19,3 +22,5 @@ _check.js
 supabase/.env
 supabase/.temp/
 scripts/.cache/
+
+portada-nueva.png

@@ -40,6 +40,10 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
 .steps-mini{display:grid;gap:8px;margin:14px 0;font-size:.86rem}
 .steps-mini div{display:flex;gap:9px;align-items:flex-start}.steps-mini b{color:var(--navy)}
 .turnstile-hint{font-size:.74rem;color:var(--muted);margin-top:8px}
+.recent{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff8df;border:1px solid #f0d998;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:.86rem}
+.recent[hidden]{display:none!important}
+.recent b{display:block;font-size:1rem;letter-spacing:.04em}
+.btn.sm{padding:8px 12px;font-size:.82rem;border-radius:9px;width:auto}
 .btn[disabled]{opacity:.65;cursor:not-allowed;transform:none}
 .linkish{background:none;border:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;padding:0;text-decoration:underline}
 @media(max-width:780px){.hero{grid-template-columns:1fr;padding:28px 0 48px;gap:25px}.hero-visual{max-width:520px}.stamp{right:6px}.grid{grid-template-columns:1fr 1fr}.priceband{grid-template-columns:1fr;text-align:center}.steps{grid-template-columns:1fr 1fr}.checkout{grid-template-columns:1fr}.section{padding:52px 0}.nav-cta{font-size:.8rem;padding:9px 12px}}
@@ -143,6 +147,10 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
 
    <div class="panel">
     <h3>2. Completa tus datos</h3>
+    <div class="recent" id="recentOrder" hidden>
+     <div><b id="recentCode">—</b><span class="hint">Tu pedido reciente sigue disponible.</span></div>
+     <a class="btn secondary sm" id="recentLink" href="pedido.html">ABRIR</a>
+    </div>
     <form id="orderForm" novalidate>
      <label for="name">Nombre y apellido</label>
      <input id="name" type="text" autocomplete="name" required placeholder="Tu nombre">
@@ -192,6 +200,7 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
      <div class="form-actions">
       <button class="btn full" type="button" id="downloadBtn" disabled>DESCARGAR PDF</button>
       <a class="btn secondary full" id="statusLink" href="pedido.html">VER MI PEDIDO</a>
+      <button class="linkish" type="button" id="copyLinkBtn">Copiar enlace de mi pedido</button>
       <button class="linkish" type="button" id="newOrderBtn">Hacer otro pedido</button>
      </div>
     </div>
@@ -252,7 +261,8 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
     autoDownloaded: false,
     pollTimer: null,
     whatsapp: "+584128925431",
-    downloadWindow: 72
+    downloadWindow: 72,
+    lastEmail: ""
   };
 
   function money(n) { return Number(n || 0).toFixed(2); }
@@ -444,6 +454,7 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
       p_proof_path: null
     }).then(function (res) {
       if (res.error) throw res.error;
+      state.lastEmail = email;
       state.order = res.data;
       renderOrder(res.data);
     }).catch(function (err) {
@@ -463,6 +474,14 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
     $("orderCodeInline").textContent = order.code;
     $("orderAmount").textContent = order.method === "pago_movil" ? bs(order.amount_bs) : usd(order.amount_usd);
     $("statusLink").href = "pedido.html?t=" + order.token;
+    try {
+      localStorage.setItem("cfs_last_order", JSON.stringify({
+        code: order.code,
+        token: order.token,
+        email: state.lastEmail || "",
+        ts: Date.now()
+      }));
+    } catch (e) {}
 
     $("pmPayBox").hidden = order.method !== "pago_movil";
     $("cryptoPayBox").hidden = order.method !== "crypto";
@@ -670,6 +689,30 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
     });
   }
 
+  $("copyLinkBtn").addEventListener("click", function () {
+    if (!state.order) return;
+    var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "pedido.html?t=" + state.order.token;
+    var btn = $("copyLinkBtn");
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+      var prev = btn.textContent;
+      btn.textContent = "✓ Enlace copiado · guárdalo para volver";
+      setTimeout(function () { btn.textContent = prev; }, 2200);
+    }).catch(function () {
+      prompt("Copia este enlace para volver a tu pedido:", url);
+    });
+  });
+
+  function loadRecentOrder() {
+    try {
+      var saved = JSON.parse(localStorage.getItem("cfs_last_order") || "null");
+      if (!saved || !saved.token) return;
+      if (Date.now() - (saved.ts || 0) > 7 * 86400000) return;
+      $("recentCode").textContent = saved.code;
+      $("recentLink").href = "pedido.html?t=" + saved.token;
+      $("recentOrder").hidden = false;
+    } catch (e) {}
+  }
+
   $("newOrderBtn").addEventListener("click", function () {
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.order = null;
@@ -689,6 +732,7 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
   updateTimer();
   setInterval(updateTimer, 1000);
   loadConfig();
+  loadRecentOrder();
 
   // Enlace directo a un pedido existente: pedido.html?t=...
   var params = new URLSearchParams(window.location.search);

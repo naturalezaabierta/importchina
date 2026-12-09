@@ -522,9 +522,12 @@
   function renderFoot(o) {
     var actions = [];
     if (o.status !== "approved") {
-      actions.push('<button class="btn green full" data-act="approve">✓ Aprobar, enviar correo y habilitar descarga</button>');
+      actions.push('<button class="btn green full" data-act="approve">✓ Aprobar y habilitar descarga</button>');
     } else {
-      actions.push('<button class="btn blue full" data-act="resend">✉ Reenviar correo de descarga</button>');
+      actions.push('<button class="btn green full" data-act="whatsapp">📲 Enviar mi guía por WhatsApp</button>');
+      if (state.settings && state.settings.email_enabled) {
+        actions.push('<button class="btn ghost sm" data-act="resend">✉ Reenviar por correo</button>');
+      }
     }
     if (o.status === "pending") {
       actions.push('<button class="btn ghost sm" data-act="verifying">Marcar en verificación</button>');
@@ -533,7 +536,7 @@
       actions.push('<button class="btn red sm" data-act="reject">Rechazar pago</button>');
     }
     actions.push('<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-      '<button class="btn ghost sm" data-act="copy">Copiar link del pedido</button>' +
+      '<button class="btn ghost sm" data-act="copy">Copiar enlace</button>' +
       '<button class="btn ghost sm" data-act="proof">Descargar PDF</button>' +
       "</div>");
     $("dFoot").innerHTML = actions.join("");
@@ -548,8 +551,19 @@
     var note = $("dNote") ? $("dNote").value.trim() : "";
     try {
       if (action === "approve") {
-        await updateOrder({ status: "approved", admin_note: note || null }, "Venta aprobada. La descarga ya está habilitada.");
-        await emailOrder(state.selected);
+        await updateOrder({ status: "approved", admin_note: note || null }, "Venta aprobada. La descarga está habilitada.");
+        if (state.settings && state.settings.email_enabled) await emailOrder(state.selected);
+      } else if (action === "whatsapp") {
+        var texto = "Hola " + o.buyer_name + ", confirmamos tu pago de " +
+          (o.method === "pago_movil" && o.amount_bs ? bsf(o.amount_bs) : usd(o.amount_usd)) +
+          ". Aquí tienes tu guía China Freight Secrets:\n" + orderLink(o) +
+          "\n\nEl enlace es personal: puedes abrirlo cuando quieras para descargar el PDF.";
+        if (o.phone && digits(o.phone).length >= 7) {
+          window.open(waLink(o.phone, texto), "_blank");
+        } else {
+          await navigator.clipboard.writeText(texto);
+          toast("Este pedido no tiene WhatsApp. Copié el mensaje con el enlace.", "ok");
+        }
       } else if (action === "resend") {
         await emailOrder(state.selected);
       } else if (action === "reject") {
@@ -630,6 +644,7 @@
     $("sNowpayments").checked = !!s.nowpayments_enabled;
     $("sWhatsapp").value = s.support_whatsapp || "";
     $("sEmail").value = s.support_email || "";
+    $("sEmailEnabled").checked = !!s.email_enabled;
     $("sWindow").value = s.download_window_hours || 72;
     state.settingsLoaded = true;
   }
@@ -653,6 +668,7 @@
       nowpayments_enabled: $("sNowpayments").checked,
       support_whatsapp: $("sWhatsapp").value.trim(),
       support_email: $("sEmail").value.trim(),
+      email_enabled: $("sEmailEnabled").checked,
       download_window_hours: Number($("sWindow").value) || 72
     };
     if (patch.price_usd <= 0) return err($("settingsError"), "El precio debe ser mayor que cero.");

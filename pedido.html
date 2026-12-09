@@ -142,8 +142,27 @@ footer{padding:24px 0;text-align:center;font-size:.78rem;color:var(--muted)}
     return sb.rpc("order_status", { p_code: $("code").value.trim(), p_email: $("email").value.trim().toLowerCase() });
   }
 
+  function readSaved() {
+    try {
+      var s = JSON.parse(localStorage.getItem("cfs_last_order") || "null");
+      if (!s || Date.now() - (s.ts || 0) > 7 * 86400000) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveOrder(o) {
+    try {
+      localStorage.setItem("cfs_last_order", JSON.stringify({
+        code: o.code,
+        token: token || null,
+        email: state.email || (readSaved() || {}).email || null,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
   function render(o) {
     state.order = o;
+    saveOrder(o);
     $("loading").hidden = true;
     $("lookup").hidden = true;
     $("card").hidden = false;
@@ -321,7 +340,22 @@ footer{padding:24px 0;text-align:center;font-size:.78rem;color:var(--muted)}
   }
 
   loadConfig().then(function () {
-    if (!token) { showLookup(); return; }
+    if (!token) {
+      var saved = readSaved();
+      if (saved && saved.token) {
+        token = saved.token;
+        state.token = saved.token;
+        state.email = saved.email || null;
+        refresh();
+        return;
+      }
+      if (saved && saved.code && saved.email) {
+        $("code").value = saved.code;
+        $("email").value = saved.email;
+      }
+      showLookup();
+      return;
+    }
     state.token = token;
     refresh();
   });

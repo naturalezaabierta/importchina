@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3b">
+<title>Mi pedido · China Freight Secrets</title>
+<link rel="icon" href="portada-china-freight-secrets.png">
+<style>
+:root{--navy:#071b3b;--blue:#0874cf;--yellow:#ffc928;--ink:#15243a;--muted:#637187;--pale:#eef5fc;--line:#dce5ef;--white:#fff;--green:#16835d;--red:#b3261e;--shadow:0 18px 50px rgba(4,25,55,.14)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f7f9fc;line-height:1.55}
+a{color:inherit}.wrap{width:min(760px,92%);margin:auto}
+header{background:var(--navy);color:#fff;padding:16px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.04em;font-size:.92rem;text-decoration:none;color:#fff}.brand span{color:var(--yellow)}
+.back{font-size:.84rem;color:#cfe0f2;text-decoration:none}.back:hover{color:#fff}
+main{padding:34px 0 70px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 35px #0b2d5c0b;margin-top:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:6px}
+small.k{display:block;text-transform:uppercase;letter-spacing:.1em;font-size:.68rem;color:var(--muted);font-weight:800}
+.code{font-size:1.5rem;font-weight:950;letter-spacing:.05em}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:.75rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.pill.pending{background:#fff3cd;color:#7a5600}.pill.verifying{background:#e3f0ff;color:#0a4d8c}.pill.approved{background:#e2f8ec;color:#0f6b46}.pill.rejected{background:#fdecec;color:#8c1d1d}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.rows{display:grid;gap:0;margin:8px 0 4px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:.92rem}
+.row:last-child{border:0}.row span{color:var(--muted)}.row b{text-align:right;font-variant-numeric:tabular-nums}
+.amount{font-size:1.5rem;font-weight:950;color:var(--navy)}
+label{display:block;font-weight:750;font-size:.86rem;margin:14px 0 5px}
+input[type=text],input[type=email],textarea{width:100%;padding:12px 13px;border:1px solid #cbd6e3;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.file{font-size:.85rem;margin-top:4px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:var(--yellow);color:var(--navy);border:0;border-radius:12px;padding:15px 22px;text-decoration:none;font-weight:950;font-size:1rem;cursor:pointer;box-shadow:0 8px 20px #0002;width:100%}
+.btn.secondary{background:var(--blue);color:#fff}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.hint{font-size:.8rem;color:var(--muted);margin-top:8px}
+.note{border-left:4px solid var(--green);background:#eafaf1;padding:11px 13px;border-radius:8px;font-size:.85rem;color:#10533a;margin:14px 0}
+.warn{border-left:4px solid var(--red);background:#fdecec;padding:11px 13px;border-radius:8px;font-size:.85rem;color:#8c1d1d;margin:14px 0}
+.form-error{display:none;margin-top:10px;background:#fdecec;border:1px solid #f5c2c2;color:#8c1d1d;padding:10px 12px;border-radius:9px;font-size:.86rem}
+.form-error.show{display:block}
+.loader{display:inline-block;width:18px;height:18px;border:3px solid #cfe0f2;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+footer{padding:24px 0;text-align:center;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="brand" href="index.html">CHINA <span>FREIGHT</span> SECRETS</a>
+  <a class="back" href="index.html">← Volver a la tienda</a>
+ </div>
+</header>
+
+<main class="wrap">
+ <h1>Mi pedido</h1>
+ <p class="lead">Consulta el estado de tu compra y descarga tu guía en cuanto el pago quede verificado.</p>
+
+ <div id="loading" class="card"><span class="loader"></span> Cargando tu pedido…</div>
+
+ <div id="lookup" class="card" hidden>
+  <h2 style="margin:0 0 4px;font-size:1.15rem">Buscar pedido</h2>
+  <p class="hint" style="margin-top:0">Ingresa el código que recibiste y el correo con el que compraste.</p>
+  <form id="lookupForm" novalidate>
+   <label for="code">Código de pedido</label>
+   <input id="code" type="text" placeholder="CFS-XXXXXXXX" autocomplete="off" autocapitalize="characters" required>
+   <label for="email">Correo electrónico</label>
+   <input id="email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+   <div style="margin-top:16px"><button class="btn" type="submit" id="lookupBtn">CONSULTAR PEDIDO</button></div>
+   <p class="form-error" id="lookupError" role="alert"></p>
+  </form>
+ </div>
+
+ <div id="card" class="card" hidden>
+  <div class="card-head">
+   <div><small class="k">Pedido</small><div class="code" id="codeOut">—</div></div>
+   <span class="pill pending" id="pill"><span class="dot"></span><span id="pillText">Pendiente</span></span>
+  </div>
+  <div class="rows" id="rows"></div>
+
+  <div id="pmBox" hidden>
+   <div class="note" id="pmPayNote">Realiza el Pago Móvil por el monto exacto y luego envía tu referencia aquí.</div>
+   <div class="rows" id="pmRows"></div>
+   <label for="refInput">Número de referencia del Pago Móvil</label>
+   <input id="refInput" type="text" placeholder="Ej.: 00123456789">
+   <label for="proofInput">Comprobante (opcional)</label>
+   <input id="proofInput" class="file" type="file" accept="image/*,.pdf">
+   <div style="margin-top:14px"><button class="btn" type="button" id="sendProofBtn">YA PAGUÉ · ENVIAR REFERENCIA</button></div>
+   <p class="form-error" id="proofError" role="alert"></p>
+  </div>
+
+  <div id="approvedBox" hidden>
+   <div class="note">✅ Pago confirmado. Tu descarga está lista.</div>
+   <button class="btn" type="button" id="downloadBtn">DESCARGAR MI GUÍA (PDF)</button>
+   <p class="hint">El enlace es personal y temporal. Puedes volver a esta página cuando quieras.</p>
+  </div>
+
+  <div id="closedBox" hidden></div>
+  <p class="hint" id="helpHint">¿Necesitas ayuda? <a id="waLink" href="#" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con tu código de pedido.</p>
+ </div>
+
+ <footer>China Freight Secrets · La guía del importador inteligente</footer>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var cfg = window.CFS_CONFIG || {};
+  var hasSupabase = !!window.supabase && cfg.SUPABASE_URL && !/TU-PROYECTO/.test(cfg.SUPABASE_URL);
+  var sb = hasSupabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var token = params.get("t");
+  var state = { order: null, token: null, email: null, config: null, poll: null, auto: false };
+
+  var STATUS = {
+    pending: { text: "Pendiente de pago", cls: "pending" },
+    verifying: { text: "En verificación", cls: "verifying" },
+    approved: { text: "Pago confirmado", cls: "approved" },
+    rejected: { text: "Pago rechazado", cls: "rejected" },
+    expired: { text: "Pedido expirado", cls: "rejected" }
+  };
+
+  function usd(n) { return "US$" + Number(n || 0).toFixed(2); }
+  function bs(n) { return "Bs " + Number(n || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtDate(iso) { return iso ? new Date(iso).toLocaleString("es-VE", { dateStyle: "medium", timeStyle: "short" }) : "—"; }
+  function errText(el, msg) { el.textContent = msg || ""; el.classList.toggle("show", !!msg); }
+  function wa(text) {
+    var num = ((state.config && state.config.support_whatsapp) || "+584128925431").replace(/\D/g, "");
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
+  }
+
+  function loadConfig() {
+    if (!sb) return Promise.resolve(null);
+    return sb.rpc("public_config").then(function (r) { state.config = r.data || null; return state.config; });
+  }
+
+  function query() {
+    if (token) return sb.rpc("order_status", { p_token: token });
+    return sb.rpc("order_status", { p_code: $("code").value.trim(), p_email: $("email").value.trim().toLowerCase() });
+  }
+
+  function render(o) {
+    state.order = o;
+    $("loading").hidden = true;
+    $("lookup").hidden = true;
+    $("card").hidden = false;
+    $("codeOut").textContent = o.code;
+    var st = STATUS[o.status] || STATUS.pending;
+    $("pill").className = "pill " + st.cls;
+    $("pillText").textContent = st.text;
+    $("waLink").href = wa("Hola, consulto por mi pedido " + o.code);
+
+    var rows = [
+      ["Comprador", o.buyer_name],
+      ["Método", o.method === "pago_movil" ? "Pago Móvil" : "Criptomonedas"],
+      ["Total", o.method === "pago_movil" ? bs(o.amount_bs) : usd(o.amount_usd)],
+      ["Creado", fmtDate(o.created_at)]
+    ];
+    if (o.approved_at) rows.push(["Aprobado", fmtDate(o.approved_at)]);
+    if (o.status === "approved" && o.download_count) rows.push(["Descargas", String(o.download_count)]);
+    $("rows").innerHTML = rows.map(function (r) {
+      return '<div class="row"><span>' + r[0] + "</span><b>" + escapeHtml(r[1]) + "</b></div>";
+    }).join("");
+
+    $("pmBox").hidden = !(o.method === "pago_movil" && (o.status === "pending" || o.status === "verifying"));
+    $("approvedBox").hidden = o.status !== "approved";
+    $("closedBox").hidden = !(o.status === "rejected" || o.status === "expired");
+
+    if (o.method === "pago_movil") {
+      $("pmRows").innerHTML =
+        '<div class="row"><span>Monto exacto</span><b class="amount">' + bs(o.amount_bs) + "</b></div>" +
+        '<div class="row"><span>Tasa aplicada</span><b>1 USD = ' + bs(o.rate_bs) + "</b></div>";
+      if (o.status === "verifying") {
+        $("pmBox").querySelector("#sendProofBtn").hidden = true;
+        $("pmPayNote").textContent = "Recibimos tu pago. Estamos verificando la referencia; la descarga se activará automáticamente.";
+      }
+    }
+
+    if (o.status === "rejected") {
+      $("closedBox").innerHTML = '<div class="warn">El pago no pudo verificarse.</div><a class="btn secondary" id="waClosed" href="' + wa("Hola, mi pedido " + o.code + " fue rechazado y quiero revisarlo") + '" target="_blank" rel="noopener">ESCRIBIR POR WHATSAPP</a>';
+    } else if (o.status === "expired") {
+      $("closedBox").innerHTML = '<div class="warn">Este pedido expiró sin confirmarse.</div><a class="btn secondary" href="index.html#comprar">GENERAR UN PEDIDO NUEVO</a>';
+    }
+
+    if (o.status === "approved" && !state.auto) {
+      state.auto = true;
+      download(true);
+    }
+    if (o.status === "pending" || o.status === "verifying") startPolling();
+    else if (state.poll) clearInterval(state.poll);
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function refresh() {
+    if (!sb) return;
+    query().then(function (r) {
+      if (r.error) { showLookup("No encontramos un pedido con esos datos."); return; }
+      if (!r.data) { showLookup("No encontramos un pedido con esos datos."); return; }
+      render(r.data);
+    }).catch(function () { showLookup("No pudimos conectar. Revisa tu internet."); });
+  }
+
+  function startPolling() {
+    if (state.poll) clearInterval(state.poll);
+    state.poll = setInterval(function () {
+      if (!sb) return;
+      sb.rpc("order_status", state.token ? { p_token: state.token } : { p_code: state.order.code, p_email: state.email })
+        .then(function (r) { if (r.data && r.data.status !== state.order.status) render(r.data); });
+    }, 9000);
+  }
+
+  function showLookup(msg) {
+    $("loading").hidden = true;
+    $("card").hidden = true;
+    $("lookup").hidden = false;
+    if (msg) errText($("lookupError"), msg);
+  }
+
+  $("lookupForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    errText($("lookupError"), "");
+    var code = $("code").value.trim();
+    var email = $("email").value.trim();
+    if (!/^CFS-[A-Z0-9]{4,12}$/i.test(code)) return errText($("lookupError"), "El código debe verse así: CFS-1A2B3C4D.");
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return errText($("lookupError"), "Escribe el correo de la compra.");
+    state.email = email.toLowerCase();
+    var btn = $("lookupBtn");
+    btn.disabled = true; btn.textContent = "BUSCANDO…";
+    sb.rpc("order_status", { p_code: code, p_email: state.email }).then(function (r) {
+      if (r.error || !r.data) errText($("lookupError"), "No encontramos un pedido con esos datos. Revisa el código y el correo.");
+      else { token = null; render(r.data); }
+    }).catch(function () {
+      errText($("lookupError"), "No pudimos conectar. Inténtalo de nuevo.");
+    }).then(function () {
+      btn.disabled = false; btn.textContent = "CONSULTAR PEDIDO";
+    });
+  });
+
+  function uploadProof(file) {
+    if (!file) return Promise.resolve(null);
+    if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error("El archivo supera 5 MB."));
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    if (["jpg", "jpeg", "png", "webp", "pdf"].indexOf(ext) === -1) return Promise.reject(new Error("Formato no permitido (JPG, PNG, WEBP o PDF)."));
+    var ticketReq = token
+      ? { token: token, ext: ext }
+      : { code: state.order.code, email: state.email, ext: ext };
+    return fetch(cfg.SUPABASE_URL + "/functions/v1/proof-upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY },
+      body: JSON.stringify(ticketReq)
+    }).then(function (r) {
+      return r.json().then(function (b) {
+        if (!r.ok) throw new Error(b.message || b.error || "La subida no está disponible.");
+        return b;
+      });
+    }).then(function (ticket) {
+      return sb.storage.from("proofs")
+        .uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type || "image/jpeg" })
+        .then(function (r) {
+          if (r.error) throw r.error;
+          return ticket.path;
+        });
+    });
+  }
+
+  $("sendProofBtn").addEventListener("click", function () {
+    errText($("proofError"), "");
+    if (!state.order) return;
+    var ref = $("refInput").value.trim();
+    var file = $("proofInput").files[0];
+    if (!ref && !file) return errText($("proofError"), "Añade la referencia o el comprobante.");
+    var btn = $("sendProofBtn");
+    btn.disabled = true; btn.textContent = "ENVIANDO…";
+    uploadProof(file).then(function (path) {
+      var args = { p_reference: ref || null, p_proof_path: path };
+      if (token) args.p_token = token;
+      else { args.p_code = state.order.code; args.p_email = state.email; }
+      return sb.rpc("submit_payment_proof", args);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      refresh();
+    }).catch(function (e) {
+      errText($("proofError"), e && e.message && /5 MB|Formato/.test(e.message) ? e.message : "No pudimos enviar tu referencia. Inténtalo de nuevo.");
+    }).then(function () {
+      btn.disabled = false; btn.textContent = "YA PAGUÉ · ENVIAR REFERENCIA";
+    });
+  });
+
+  function download(auto) {
+    var btn = $("downloadBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "PREPARANDO DESCARGA…"; }
+    var body = token ? { token: token } : { code: state.order.code, email: state.email || state.order.email };
+    fetch(cfg.SUPABASE_URL + "/functions/v1/get-download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (res && res.url) { window.location.href = res.url; return; }
+      throw new Error("no_url");
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = "DESCARGAR MI GUÍA (PDF)"; }
+      var box = $("approvedBox");
+      box.insertAdjacentHTML("beforeend", '<p class="warn">No pudimos generar el enlace de descarga. <a href="' + wa("Hola, no puedo descargar mi pedido " + (state.order && state.order.code)) + '" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>');
+    });
+  }
+
+  $("downloadBtn").addEventListener("click", function () { download(false); });
+
+  if (!hasSupabase) {
+    $("loading").hidden = true;
+    showLookup("La tienda aún no está conectada. Escríbenos por WhatsApp.");
+    return;
+  }
+
+  loadConfig().then(function () {
+    if (!token) { showLookup(); return; }
+    state.token = token;
+    refresh();
+  });
+})();
+</script>
+</body>
+</html>

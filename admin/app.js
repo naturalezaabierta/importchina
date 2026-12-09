@@ -468,6 +468,8 @@
     ];
     if (o.crypto_status) rows.push(["Estado cripto", esc(o.crypto_status)]);
     if (o.crypto_invoice_url) rows.push(["Factura cripto", '<a href="' + esc(o.crypto_invoice_url) + '" target="_blank" rel="noopener">Abrir pasarela</a>']);
+    if (o.delivery_email_sent_at) rows.push(["Correo enviado", fmt(o.delivery_email_sent_at)]);
+    if (o.delivery_email_error) rows.push(["Error de correo", '<span style="color:#b3261e">' + esc(o.delivery_email_error) + "</span>"]);
 
     var html = '<div class="kv">' + rows.map(function (r) {
       return '<div class="r"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>";
@@ -520,7 +522,9 @@
   function renderFoot(o) {
     var actions = [];
     if (o.status !== "approved") {
-      actions.push('<button class="btn green full" data-act="approve">✓ Aprobar y habilitar descarga</button>');
+      actions.push('<button class="btn green full" data-act="approve">✓ Aprobar, enviar correo y habilitar descarga</button>');
+    } else {
+      actions.push('<button class="btn blue full" data-act="resend">✉ Reenviar correo de descarga</button>');
     }
     if (o.status === "pending") {
       actions.push('<button class="btn ghost sm" data-act="verifying">Marcar en verificación</button>');
@@ -545,6 +549,9 @@
     try {
       if (action === "approve") {
         await updateOrder({ status: "approved", admin_note: note || null }, "Venta aprobada. La descarga ya está habilitada.");
+        await emailOrder(state.selected);
+      } else if (action === "resend") {
+        await emailOrder(state.selected);
       } else if (action === "reject") {
         if (!confirm("¿Rechazar el pago del pedido " + o.code + "? El comprador no podrá descargar.")) return;
         await updateOrder({ status: "rejected", admin_note: note || null }, "Pedido rechazado.");
@@ -566,8 +573,31 @@
     }
   }
 
-  async function updateOrder(patch, message) {
-    var o = state.selected;
+  async function emailOrder(o) {
+    if (!o) return;
+    try {
+      var session = (await sb.auth.getSession()).data.session;
+      var res = await fetch(cfg.SUPABASE_URL + "/functions/v1/send-delivery", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + session.access_token
+        },
+        body: JSON.stringify({ order_id: o.id })
+      });
+      var body = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(body.message || body.error || "No se pudo enviar el correo");
+      toast("Correo enviado a " + body.to, "ok");
+      await loadOrders();
+      state.selected = state.orders.find(function (x) { return x.id === o.id; }) || state.selected;
+      renderDrawer();
+    } catch (e) {
+      toast("Aprobado, pero el correo falló: " + (e.message || "error"), "err");
+    }
+  }
+
+  async function updateOrder(patch, message) {    var o = state.selected;
     var res = await sb.from("orders").update(patch).eq("id", o.id).select("*").single();
     if (res.error) throw res.error;
     state.selected = res.data;

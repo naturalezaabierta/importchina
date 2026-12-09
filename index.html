@@ -24,6 +24,24 @@ form label{display:block;font-weight:750;font-size:.86rem;margin:12px 0 5px}inpu
 .faq{max-width:820px;margin:28px auto 0}.faq details{background:#fff;border:1px solid var(--line);padding:16px 18px;border-radius:12px;margin:9px 0}.faq summary{font-weight:850;cursor:pointer}.faq p{color:var(--muted);margin-bottom:0}
 footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footrow a{color:var(--yellow)}.disclaimer{font-size:.76rem;color:#aebed0;max-width:850px;margin-top:18px}
 .sticky{display:none}
+.detailrow{align-items:center}.detailrow b{text-align:right;font-variant-numeric:tabular-nums}
+.copy{border:0;background:#e6eef7;color:#0b2d5c;border-radius:6px;font-size:.68rem;padding:3px 7px;cursor:pointer;font-weight:800;margin-left:6px;text-transform:uppercase;letter-spacing:.03em}
+.copy:hover{background:#d3e2f2}
+.amount-bs{font-size:1.55rem;font-weight:950;color:var(--navy);line-height:1.1}
+.note-ok{display:flex;gap:9px;align-items:flex-start;background:#eafaf1;border-left:4px solid var(--green);padding:11px 13px;border-radius:8px;font-size:.82rem;color:#10533a;margin-top:12px}
+.form-error{display:none;margin-top:12px;background:#fdecec;border:1px solid #f5c2c2;color:#8c1d1d;padding:10px 12px;border-radius:9px;font-size:.86rem}
+.form-error.show{display:block}
+.order-result{display:none}
+.order-result.show{display:block}
+.code-big{font-size:clamp(1.4rem,4vw,2rem);letter-spacing:.06em;font-weight:950;color:var(--navy);background:#fff8df;border:1.5px dashed #d99c00;border-radius:12px;padding:12px;text-align:center;margin:10px 0;user-select:all}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:.76rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.pill.pending{background:#fff3cd;color:#7a5600}.pill.verifying{background:#e3f0ff;color:#0a4d8c}.pill.approved{background:#e2f8ec;color:#0f6b46}.pill.rejected{background:#fdecec;color:#8c1d1d}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.steps-mini{display:grid;gap:8px;margin:14px 0;font-size:.86rem}
+.steps-mini div{display:flex;gap:9px;align-items:flex-start}.steps-mini b{color:var(--navy)}
+.turnstile-hint{font-size:.74rem;color:var(--muted);margin-top:8px}
+.btn[disabled]{opacity:.65;cursor:not-allowed;transform:none}
+.linkish{background:none;border:0;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;padding:0;text-decoration:underline}
 @media(max-width:780px){.hero{grid-template-columns:1fr;padding:28px 0 48px;gap:25px}.hero-visual{max-width:520px}.stamp{right:6px}.grid{grid-template-columns:1fr 1fr}.priceband{grid-template-columns:1fr;text-align:center}.steps{grid-template-columns:1fr 1fr}.checkout{grid-template-columns:1fr}.section{padding:52px 0}.nav-cta{font-size:.8rem;padding:9px 12px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.wrap{width:min(100% - 28px,1120px)}.hero h1{font-size:2.55rem}.panel{padding:18px}.priceband{padding:22px 17px}.sticky{display:block;position:fixed;z-index:20;bottom:0;left:0;right:0;padding:10px 14px;background:#071b3bf2;backdrop-filter:blur(10px)}.sticky .btn{width:100%;padding:13px}.section:last-of-type{padding-bottom:95px}}
 </style>
@@ -89,42 +107,94 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
  <div class="wrap">
   <div class="eyebrow" style="color:#0874cf">Compra y entrega digital</div>
   <h2>Obtén tu guía en unos sencillos pasos</h2>
-  <p class="lead">Selecciona un método de pago, completa tus datos y envía la referencia para que podamos verificar tu compra.</p>
+  <p class="lead">Elige cómo pagar, completa tus datos y recibe un código de pedido. Verificamos tu pago y la descarga del PDF se habilita automáticamente.</p>
   <div class="checkout">
    <div class="panel">
     <h3>1. Elige cómo pagar</h3>
-    <label class="method"><input type="radio" name="pay" value="pm" checked><span>🏦 <strong>Pago Móvil Venezuela</strong><small>Datos demostrativos; reemplazar antes de publicar.</small></span></label>
-    <label class="method"><input type="radio" name="pay" value="crypto"><span>₿ <strong>Criptomonedas</strong><small>Dirección y red pendientes de configurar.</small></span></label>
+    <label class="method"><input type="radio" name="pay" value="pm" checked><span>🏦 <strong>Pago Móvil Venezuela</strong><small id="pmSub">Banco de Venezuela · pago en bolívares</small></span></label>
+    <label class="method"><input type="radio" name="pay" value="crypto"><span>₿ <strong>Criptomonedas</strong><small id="cryptoSub">USDT, BTC, ETH y más · pasarela segura</small></span></label>
+
     <div id="pmDetails" class="details">
-     <strong>Datos de Pago Móvil · EJEMPLO NO VÁLIDO</strong>
-     <div class="detailrow"><span>Banco</span><b>Banco de Venezuela</b></div>
-     <div class="detailrow"><span>Teléfono</span><b>0412-0000000</b></div>
-     <div class="detailrow"><span>Cédula</span><b>V-00.000.000</b></div>
-     <div class="detailrow"><span>Tipo</span><b>Pago Móvil</b></div>
-     <div class="detailrow"><span>Monto</span><b id="pmAmount">Equivalente a US$9.99</b></div>
-     <p class="hint">El monto en bolívares debe confirmarse con el vendedor al momento de pagar, usando la tasa acordada.</p>
+     <strong>Datos para tu Pago Móvil</strong>
+     <div class="detailrow"><span>Banco</span><b id="pmBank">Banco de Venezuela</b></div>
+     <div class="detailrow"><span>Teléfono</span><b><span id="pmPhone">0412-8925431</span> <button type="button" class="copy" data-copy="pmPhone">copiar</button></b></div>
+     <div class="detailrow"><span>Cédula / RIF</span><b><span id="pmId">V-13161155</span> <button type="button" class="copy" data-copy="pmId">copiar</button></b></div>
+     <div class="detailrow" id="pmHolderRow" hidden><span>Titular</span><b id="pmHolder">—</b></div>
+     <div class="detailrow"><span>Concepto</span><b id="pmConcept">Pago Móvil</b></div>
+     <div class="detailrow" style="display:block;padding-top:10px">
+      <span>Monto exacto a transferir</span>
+      <div class="amount-bs" id="pmAmountBs">—</div>
+      <div class="hint" id="pmRateNote">Cargando tasa de cambio…</div>
+     </div>
+     <div class="hint" style="margin-top:10px">Realiza el Pago Móvil por el monto exacto y conserva el número de referencia: lo necesitamos para verificar tu compra.</div>
     </div>
+
     <div id="cryptoDetails" class="details crypto">
      <strong>Pago con criptomonedas</strong>
-     <div class="detailrow"><span>Moneda</span><b>Por configurar</b></div>
-     <div class="detailrow"><span>Red</span><b>Por configurar</b></div>
-     <div class="detailrow"><span>Wallet</span><b>Dirección pendiente</b></div>
-     <p class="hint">No envíes fondos hasta que se publiquen la moneda, red y dirección oficiales.</p>
+     <div class="detailrow"><span>Pasarela</span><b>NOWPayments</b></div>
+     <div class="detailrow"><span>Monedas</span><b>USDT · BTC · ETH · BNB y más</b></div>
+     <div class="detailrow"><span>Red</span><b>La eliges al pagar</b></div>
+     <div class="detailrow"><span>Monto</span><b>US$<span id="cryptoAmount">9.99</span></b></div>
+     <p class="hint">Al generar tu pedido te llevamos a la pasarela para pagar. Cuando la red confirma la transacción, tu descarga se habilita automáticamente.</p>
     </div>
-    <div class="warning">Importante: los datos bancarios y cripto que aparecen aquí son marcadores de ejemplo. Sustitúyelos por datos reales y verificados antes de publicar o recibir pagos.</div>
+
+    <div class="note-ok"><span>🔒</span><div>Pago verificado antes de entregar. Tus datos y tu comprobante se guardan en un panel privado, nunca en esta página pública.</div></div>
    </div>
+
    <div class="panel">
-    <h3>2. Envía tus datos de compra</h3>
-    <form id="orderForm">
-     <label for="name">Nombre y apellido</label><input id="name" type="text" required placeholder="Tu nombre">
-     <label for="email">Correo electrónico</label><input id="email" type="email" required value="usacelular2016@gmail.com" placeholder="tucorreo@ejemplo.com">
-     <label for="phone">WhatsApp</label><input id="phone" type="tel" required placeholder="Tu número con código de país">
-     <label for="reference">Referencia / comprobante de pago</label><textarea id="reference" required placeholder="Escribe el número de referencia, fecha, monto y cualquier dato de la transferencia."></textarea>
-     <label for="proof">Adjuntar comprobante (opcional en este prototipo)</label><input id="proof" class="file" type="file" accept="image/*,.pdf">
-     <div class="hint">Este prototipo no almacena ni transmite archivos. Al pulsar el botón se abrirá un correo preparado; adjunta manualmente el comprobante en tu aplicación de correo.</div>
-     <div class="form-actions"><button class="btn full" type="submit">ENVIAR DATOS PARA VERIFICAR →</button><a class="btn secondary full" id="downloadBtn" href="guia-china-freight-secrets.pdf" download>DESCARGAR GUÍA (DEMO)</a></div>
-     <p class="hint">La descarga de demostración está disponible en este prototipo. En la versión comercial, entrega el PDF únicamente después de verificar el pago.</p>
+    <h3>2. Completa tus datos</h3>
+    <form id="orderForm" novalidate>
+     <label for="name">Nombre y apellido</label>
+     <input id="name" type="text" autocomplete="name" required placeholder="Tu nombre">
+     <label for="email">Correo electrónico</label>
+     <input id="email" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com">
+     <label for="phone">WhatsApp (con código de país)</label>
+     <input id="phone" type="tel" autocomplete="tel" required placeholder="+58 412 0000000">
+     <div class="form-actions"><button class="btn full" type="submit" id="submitBtn">GENERAR MI PEDIDO →</button></div>
+     <p class="hint">Primero generamos tu pedido con el monto exacto; después pagas y nos envías la referencia en la misma pantalla.</p>
+     <p class="form-error" id="formError" role="alert"></p>
     </form>
+
+    <div class="order-result" id="orderResult">
+     <h3 style="margin-bottom:4px">Pedido <span id="orderCodeInline">—</span></h3>
+     <p class="hint" style="margin-top:0">Guarda este código: te sirve para volver a consultar tu descarga.</p>
+     <div class="code-big" id="orderCode">—</div>
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="pill pending" id="orderPill"><span class="dot"></span><span id="orderPillText">Pendiente de pago</span></span>
+      <span class="hint" id="orderAmount"></span>
+     </div>
+
+     <div id="pmPayBox">
+      <div class="details" id="pmPayDetails" style="margin-top:14px"></div>
+      <label for="refInput">Número de referencia del Pago Móvil</label>
+      <input id="refInput" type="text" placeholder="Ej.: 00123456789">
+      <label for="proofInput">Comprobante (opcional, imagen o PDF)</label>
+      <input id="proofInput" class="file" type="file" accept="image/*,.pdf">
+      <div class="form-actions"><button class="btn full" type="button" id="sendProofBtn">YA PAGUÉ · ENVIAR REFERENCIA</button></div>
+      <p class="form-error" id="proofError" role="alert"></p>
+     </div>
+
+     <div id="cryptoPayBox" hidden>
+      <div class="details" style="margin-top:14px">
+       <div class="detailrow"><span>Total</span><b id="cryptoTotal">US$9.99</b></div>
+       <div class="detailrow"><span>Pasarela</span><b>NOWPayments</b></div>
+       <p class="hint">Serás redirigido para elegir moneda y red. Al confirmarse el pago, esta página se activa sola.</p>
+      </div>
+      <div class="form-actions"><button class="btn full" type="button" id="payCryptoBtn">PAGAR CON CRIPTOMONEDAS →</button></div>
+      <p class="form-error" id="cryptoError" role="alert"></p>
+     </div>
+
+     <div class="steps-mini" id="orderSteps">
+      <div><b>1.</b><span id="step1">Realiza el pago con los datos indicados.</span></div>
+      <div><b>2.</b><span>Verificamos tu pago (normalmente en minutos).</span></div>
+      <div><b>3.</b><span>La descarga se activa sola en esta página.</span></div>
+     </div>
+     <div class="form-actions">
+      <button class="btn full" type="button" id="downloadBtn" disabled>DESCARGAR PDF</button>
+      <a class="btn secondary full" id="statusLink" href="pedido.html">VER MI PEDIDO</a>
+      <button class="linkish" type="button" id="newOrderBtn">Hacer otro pedido</button>
+     </div>
+    </div>
    </div>
   </div>
  </div>
@@ -137,7 +207,7 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
    <div class="step"><div class="num">1</div><h3>Realiza el pago</h3><p>Usa el método habilitado y conserva tu referencia.</p></div>
    <div class="step"><div class="num">2</div><h3>Envía tus datos</h3><p>Completa el formulario con tu correo y comprobante.</p></div>
    <div class="step"><div class="num">3</div><h3>Verificamos</h3><p>El equipo confirma que el pago fue recibido correctamente.</p></div>
-   <div class="step"><div class="num">4</div><h3>Recibe el PDF</h3><p>Se envía el enlace de descarga al correo registrado.</p></div>
+   <div class="step"><div class="num">4</div><h3>Recibe el PDF</h3><p>La descarga se activa automáticamente en tu página de pedido.</p></div>
   </div>
  </div>
 </section>
@@ -149,48 +219,484 @@ footer{background:#06152d;color:#d4dfec;padding:35px 0;font-size:.85rem}.footrow
    <details><summary>¿La guía garantiza conseguir envíos a US$3–5 por kilo?</summary><p>No. Las tarifas dependen de la ruta, modalidad, volumen, peso, mercancía, temporada, mínimos y cargos adicionales. La guía enseña a investigar y comparar; no garantiza precios ni ahorros específicos.</p></details>
    <details><summary>¿La guía sirve si estoy comenzando?</summary><p>Sí. Está pensada para comerciantes, emprendedores e importadores que quieren entender mejor la logística desde China y aprender a solicitar cotizaciones.</p></details>
    <details><summary>¿Es un producto físico?</summary><p>No. Es una guía digital en PDF que puedes consultar desde tus dispositivos.</p></details>
-   <details><summary>¿Cuándo recibo el archivo?</summary><p>En este flujo inicial, después de que el equipo revise y confirme el pago, se enviará el enlace de descarga al correo indicado.</p></details>
+   <details><summary>¿Cuándo recibo el archivo?</summary><p>Cuando verificamos tu pago, la descarga se activa automáticamente en la misma página donde generaste el pedido. También puedes volver cuando quieras desde «Consultar mi pedido» con tu código y tu correo.</p></details>
   </div>
  </div>
 </section>
 
 <footer>
  <div class="wrap">
-  <div class="footrow"><div><b>CHINA FREIGHT SECRETS</b><br>La guía del importador inteligente</div><div>Contacto: <a href="mailto:usacelular2016@gmail.com">usacelular2016@gmail.com</a><br>WhatsApp indicado: +4128925431</div></div>
-  <div class="disclaimer">Contenido educativo e informativo. No constituye asesoría aduanera, legal, tributaria ni financiera. Tarifas, rutas, empresas y condiciones cambian; verifica todo directamente con el operador y las autoridades competentes. Los datos de Pago Móvil y criptomonedas incluidos en esta maqueta son ficticios y no deben utilizarse para transferir fondos. La guía no garantiza una tarifa concreta ni un ahorro determinado.</div>
+  <div class="footrow"><div><b>CHINA FREIGHT SECRETS</b><br>La guía del importador inteligente</div><div>Contacto: <a href="mailto:usacelular2016@gmail.com">usacelular2016@gmail.com</a><br>WhatsApp: <a href="https://wa.me/584128925431" target="_blank" rel="noopener">+58 412-8925431</a><br><a href="pedido.html">Consultar mi pedido</a></div></div>
+  <div class="disclaimer">Contenido educativo e informativo. No constituye asesoría aduanera, legal, tributaria ni financiera. Tarifas, rutas, empresas y condiciones cambian; verifica todo directamente con el operador y las autoridades competentes. La guía no garantiza una tarifa concreta ni un ahorro determinado.</div>
  </div>
 </footer>
 <div class="sticky"><a class="btn" href="#comprar">OBTENER LA GUÍA · $9.99</a></div>
+<script src="vendor/supabase.js"></script>
+<script src="assets/config.js"></script>
 <script>
-const deadline = new Date(2026, 11, 31, 23, 59, 59); // hora local del dispositivo
-function updateTimer(){
- const now=new Date(), diff=deadline-now;
- if(diff<=0){
-  document.getElementById('priceNow').textContent='$19.99';
-  document.querySelector('.old').style.display='none';
-  document.getElementById('timer').style.display='none';
-  document.getElementById('timerNote').textContent='La oferta de lanzamiento ha finalizado. Precio regular: US$19.99.';
-  document.getElementById('pmAmount').textContent='Equivalente a US$19.99';
-  document.querySelector('.sticky .btn').textContent='OBTENER LA GUÍA · $19.99';
-  return;
- }
- const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
- [['days',d],['hours',h],['mins',m],['secs',s]].forEach(([id,v])=>document.getElementById(id).textContent=String(v).padStart(2,'0'));
-}
-updateTimer();setInterval(updateTimer,1000);
-document.querySelectorAll('input[name="pay"]').forEach(el=>el.addEventListener('change',()=>{
- const crypto=el.value==='crypto'&&el.checked;
- document.getElementById('cryptoDetails').classList.toggle('show',crypto);
- document.getElementById('pmDetails').style.display=crypto?'none':'block';
-}));
-document.getElementById('orderForm').addEventListener('submit',e=>{
- e.preventDefault();
- const method=document.querySelector('input[name="pay"]:checked').value==='pm'?'Pago Móvil':'Criptomonedas';
- const msg=`Solicitud de compra — CHINA FREIGHT SECRETS\nNombre: ${document.getElementById('name').value}\nCorreo: ${document.getElementById('email').value}\nWhatsApp: ${document.getElementById('phone').value}\nMétodo: ${method}\nReferencia: ${document.getElementById('reference').value}\nPrecio mostrado: ${document.getElementById('priceNow').textContent}\n\nAdjuntaré el comprobante manualmente.`;
- const subject=encodeURIComponent('Solicitud de compra - China Freight Secrets');
- const body=encodeURIComponent(msg);
- window.location.href=`mailto:usacelular2016@gmail.com?subject=${subject}&body=${body}`;
-});
+(function () {
+  "use strict";
+
+  var cfg = window.CFS_CONFIG || {};
+  var hasSupabase = !!window.supabase && cfg.SUPABASE_URL && !/TU-PROYECTO/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/TU_ANON_KEY/.test(cfg.SUPABASE_ANON_KEY);
+  var sb = hasSupabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    price: 9.99,
+    regularPrice: 19.99,
+    rate: 0,
+    offerEnds: new Date(2026, 11, 31, 23, 59, 59),
+    method: "pm",
+    order: null,
+    autoDownloaded: false,
+    pollTimer: null,
+    whatsapp: "+584128925431",
+    downloadWindow: 72
+  };
+
+  function money(n) { return Number(n || 0).toFixed(2); }
+  function usd(n) { return "US$" + money(n); }
+  function bs(n) {
+    return "Bs " + Number(n || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function formatPhone(p) {
+    var d = String(p || "").replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "0") return d.slice(0, 4) + "-" + d.slice(4, 7) + "-" + d.slice(7);
+    return p || "";
+  }
+  function formatId(v) {
+    var s = String(v || "").trim();
+    var m = s.match(/^([VEJPG])-?(\d+)$/i);
+    if (m) return m[1].toUpperCase() + "-" + m[2];
+    return s;
+  }
+  function waLink(text) {
+    var num = state.whatsapp.replace(/\D/g, "");
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(text || "Hola, necesito ayuda con mi compra de China Freight Secrets");
+  }
+  function setError(el, msg) {
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("show", !!msg);
+  }
+  function clearError(el) { setError(el, ""); }
+
+  var MESSAGES = {
+    invalid_name: "Escribe tu nombre completo.",
+    invalid_email: "El correo no parece válido.",
+    invalid_phone: "Escribe un WhatsApp válido con código de país.",
+    invalid_method: "Método de pago no válido.",
+    method_unavailable: "Ese método de pago no está disponible en este momento.",
+    rate_missing: "El pago móvil no está disponible ahora. Escríbenos por WhatsApp.",
+    rate_limited: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+    duplicate_order: "Ya generaste un pedido hace poco con este correo. Revisa tu página de pedido.",
+    invalid_proof: "El comprobante no es válido.",
+    invalid_reference: "La referencia es demasiado larga.",
+    order_not_found: "No encontramos ese pedido.",
+    order_closed: "Este pedido ya está cerrado.",
+    not_applicable: "Este pedido no usa Pago Móvil.",
+    missing_proof: "Añade el número de referencia o el comprobante.",
+    not_configured: "El sistema de pedidos aún no está conectado. Escríbenos por WhatsApp.",
+    network: "No pudimos conectar. Revisa tu internet e inténtalo otra vez."
+  };
+  function msgFor(err) {
+    var raw = (err && (err.message || err.error_description || "")) || "";
+    var key = Object.keys(MESSAGES).find(function (k) { return raw.indexOf(k) !== -1; });
+    if (key) return MESSAGES[key];
+    return "No pudimos completar la operación. Inténtalo de nuevo o escríbenos por WhatsApp.";
+  }
+
+  // ------------------------------------------------------------------ timer
+  function updateTimer() {
+    var diff = state.offerEnds - new Date();
+    var priceNow = $("priceNow");
+    if (!priceNow) return;
+    if (diff <= 0) {
+      priceNow.textContent = "$" + money(state.regularPrice);
+      var old = document.querySelector(".old");
+      if (old) old.style.display = "none";
+      var t = $("timer"); if (t) t.style.display = "none";
+      var tn = $("timerNote");
+      if (tn) tn.textContent = "La oferta de lanzamiento ha finalizado.";
+      var sticky = document.querySelector(".sticky .btn");
+      if (sticky) sticky.textContent = "OBTENER LA GUÍA · $" + money(state.regularPrice);
+      return;
+    }
+    var d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000),
+        m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    [["days", d], ["hours", h], ["mins", m], ["secs", s]].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (el) el.textContent = String(pair[1]).padStart(2, "0");
+    });
+  }
+
+  // ------------------------------------------------------------ config load
+  function applyConfig(c) {
+    if (!c) return;
+    state.price = Number(c.price_usd || 9.99);
+    state.regularPrice = Number(c.regular_price_usd || 19.99);
+    state.rate = Number(c.rate_bs || 0);
+    state.whatsapp = c.support_whatsapp || state.whatsapp;
+    state.downloadWindow = c.download_window_hours || 72;
+    if (c.offer_ends_at) state.offerEnds = new Date(c.offer_ends_at);
+
+    $("priceNow").textContent = "$" + money(state.price);
+    var old = document.querySelector(".old");
+    if (old) old.textContent = usd(state.regularPrice);
+    $("pmBank").textContent = c.pm_bank || "Banco de Venezuela";
+    $("pmPhone").textContent = formatPhone(c.pm_phone);
+    $("pmId").textContent = formatId(c.pm_id);
+    $("pmConcept").textContent = c.pm_concept || "Pago Móvil";
+    $("cryptoAmount").textContent = money(state.price);
+    $("cryptoTotal").textContent = usd(state.price);
+    if (c.pm_holder) {
+      $("pmHolder").textContent = c.pm_holder;
+      $("pmHolderRow").hidden = false;
+    }
+
+    if (state.rate > 0) {
+      $("pmAmountBs").textContent = bs(state.price * state.rate);
+      var when = c.rate_updated_at ? new Date(c.rate_updated_at).toLocaleDateString("es-VE") : "";
+      $("pmRateNote").textContent = "1 USD = " + bs(state.rate) + (when ? " · tasa del " + when : "");
+      $("pmSub").textContent = (c.pm_bank || "Banco de Venezuela") + " · " + bs(state.price * state.rate);
+    } else {
+      $("pmAmountBs").textContent = "No disponible";
+      $("pmRateNote").textContent = "El pago móvil no está habilitado ahora. Escríbenos por WhatsApp.";
+      $("pmSub").textContent = "Temporalmente no disponible";
+    }
+
+    var pmRadio = document.querySelector('input[name="pay"][value="pm"]');
+    var cryptoRadio = document.querySelector('input[name="pay"][value="crypto"]');
+    if (pmRadio) { pmRadio.disabled = !c.pm_enabled; if (c.pm_enabled) pmRadio.checked = true; }
+    if (cryptoRadio) cryptoRadio.disabled = !c.crypto_enabled;
+    if (!c.pm_enabled && cryptoRadio) cryptoRadio.checked = true;
+    state.method = (pmRadio && pmRadio.checked) ? "pm" : "crypto";
+    toggleMethod(false);
+  }
+
+  function loadConfig() {
+    if (!sb) return;
+    sb.rpc("public_config").then(function (res) {
+      if (!res.error && res.data) applyConfig(res.data);
+    });
+  }
+
+  // ---------------------------------------------------------- method toggle
+  function toggleMethod(scroll) {
+    var crypto = state.method === "crypto";
+    $("pmDetails").style.display = crypto ? "none" : "block";
+    $("cryptoDetails").classList.toggle("show", crypto);
+  }
+
+  document.querySelectorAll('input[name="pay"]').forEach(function (el) {
+    el.addEventListener("change", function () {
+      if (!el.checked) return;
+      state.method = el.value === "crypto" ? "crypto" : "pm";
+      toggleMethod(true);
+      clearError($("formError"));
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    var el = $(btn.getAttribute("data-copy"));
+    if (!el) return;
+    var text = el.textContent.trim();
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+      var prev = btn.textContent;
+      btn.textContent = "copiado";
+      setTimeout(function () { btn.textContent = prev; }, 1400);
+    }).catch(function () {});
+  });
+
+  // ------------------------------------------------------------- create order
+  var orderForm = $("orderForm");
+  orderForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearError($("formError"));
+
+    if (!sb) {
+      setError($("formError"), "El sistema de pedidos todavía no está conectado. Escríbenos por WhatsApp y te ayudamos.");
+      return;
+    }
+
+    var name = $("name").value.trim();
+    var email = $("email").value.trim().toLowerCase();
+    var phone = $("phone").value.trim();
+
+    if (name.length < 2) return setError($("formError"), MESSAGES.invalid_name);
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return setError($("formError"), MESSAGES.invalid_email);
+    if (phone.replace(/\D/g, "").length < 7) return setError($("formError"), MESSAGES.invalid_phone);
+    if (state.method === "pm" && state.rate <= 0) return setError($("formError"), MESSAGES.rate_missing);
+
+    var btn = $("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "GENERANDO PEDIDO…";
+
+    sb.rpc("create_order", {
+      p_name: name,
+      p_email: email,
+      p_phone: phone,
+      p_method: state.method === "pm" ? "pago_movil" : "crypto",
+      p_reference: null,
+      p_proof_path: null
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      state.order = res.data;
+      renderOrder(res.data);
+    }).catch(function (err) {
+      setError($("formError"), msgFor(err));
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = "GENERAR MI PEDIDO →";
+    });
+  });
+
+  function renderOrder(order) {
+    state.order = order;
+    state.autoDownloaded = false;
+    $("orderForm").style.display = "none";
+    $("orderResult").classList.add("show");
+    $("orderCode").textContent = order.code;
+    $("orderCodeInline").textContent = order.code;
+    $("orderAmount").textContent = order.method === "pago_movil" ? bs(order.amount_bs) : usd(order.amount_usd);
+    $("statusLink").href = "pedido.html?t=" + order.token;
+
+    $("pmPayBox").hidden = order.method !== "pago_movil";
+    $("cryptoPayBox").hidden = order.method !== "crypto";
+
+    if (order.method === "pago_movil") {
+      $("pmPayDetails").innerHTML =
+        '<div class="detailrow"><span>Banco</span><b>' + $("pmBank").textContent + '</b></div>' +
+        '<div class="detailrow"><span>Teléfono</span><b>' + $("pmPhone").textContent + '</b></div>' +
+        '<div class="detailrow"><span>Cédula / RIF</span><b>' + $("pmId").textContent + '</b></div>' +
+        '<div class="detailrow"><span>Concepto</span><b>' + $("pmConcept").textContent + '</b></div>' +
+        '<div class="detailrow" style="display:block"><span>Monto exacto</span><div class="amount-bs">' + bs(order.amount_bs) + '</div>' +
+        '<div class="hint">Tasa aplicada: 1 USD = ' + bs(order.rate_bs) + ' · monto fijado al crear el pedido</div></div>';
+      $("step1").textContent = "Realiza el Pago Móvil por " + bs(order.amount_bs) + ".";
+    } else {
+      $("step1").textContent = "Paga con criptomonedas en la pasarela NOWPayments.";
+    }
+
+    updatePill("pending");
+    startPolling();
+  }
+
+  // --------------------------------------------------------------- status UI
+  var STATUS = {
+    pending: { text: "Pendiente de pago", cls: "pending" },
+    verifying: { text: "En verificación", cls: "verifying" },
+    approved: { text: "Pago confirmado", cls: "approved" },
+    rejected: { text: "Pago rechazado", cls: "rejected" },
+    expired: { text: "Pedido expirado", cls: "rejected" }
+  };
+
+  function updatePill(status) {
+    var s = STATUS[status] || STATUS.pending;
+    var pill = $("orderPill");
+    pill.className = "pill " + s.cls;
+    $("orderPillText").textContent = s.text;
+  }
+
+  function startPolling() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    pollOnce();
+    state.pollTimer = setInterval(pollOnce, 8000);
+  }
+
+  function pollOnce() {
+    if (!sb || !state.order) return;
+    sb.rpc("order_status", { p_token: state.order.token }).then(function (res) {
+      if (res.error || !res.data) return;
+      var st = res.data.status;
+      updatePill(st);
+      if (st === "approved") onApproved();
+      if (st === "rejected" || st === "expired") onClosed(st);
+    });
+  }
+
+  function onClosed(st) {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    $("pmPayBox").hidden = true;
+    $("cryptoPayBox").hidden = true;
+    $("downloadBtn").disabled = true;
+    var err = $("formError");
+    if (err) setError(err, st === "rejected"
+      ? "El pago no pudo verificarse. Escríbenos por WhatsApp y lo revisamos."
+      : "El pedido expiró. Genera uno nuevo o escríbenos por WhatsApp.");
+  }
+
+  function onApproved() {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    $("pmPayBox").hidden = true;
+    $("cryptoPayBox").hidden = true;
+    $("downloadBtn").disabled = false;
+    $("step1").textContent = "Pago verificado correctamente.";
+    if (!state.autoDownloaded) {
+      state.autoDownloaded = true;
+      downloadPdf(true);
+    }
+  }
+
+  // ------------------------------------------------------------------ upload
+  function uploadProof(file) {
+    if (!file) return Promise.resolve(null);
+    if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error("El archivo supera 5 MB."));
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    if (["jpg", "jpeg", "png", "webp", "pdf"].indexOf(ext) === -1) {
+      return Promise.reject(new Error("Formato no permitido. Usa JPG, PNG, WEBP o PDF."));
+    }
+    return fetch(cfg.SUPABASE_URL + "/functions/v1/proof-upload", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ token: state.order.token, ext: ext })
+    }).then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error(body.message || body.error || "La subida no está disponible.");
+        return body;
+      });
+    }).then(function (ticket) {
+      return sb.storage.from("proofs")
+        .uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type || "image/jpeg" })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          return ticket.path;
+        });
+    });
+  }
+
+  // ------------------------------------------------------------ send payment
+  $("sendProofBtn").addEventListener("click", function () {
+    clearError($("proofError"));
+    if (!state.order) return;
+    var ref = $("refInput").value.trim();
+    var fileInput = $("proofInput");
+    var file = fileInput.files && fileInput.files[0];
+    if (!ref && !file) return setError($("proofError"), MESSAGES.missing_proof);
+
+    var btn = $("sendProofBtn");
+    btn.disabled = true;
+    btn.textContent = "ENVIANDO…";
+
+    uploadProof(file).then(function (path) {
+      return sb.rpc("submit_payment_proof", {
+        p_token: state.order.token,
+        p_reference: ref || null,
+        p_proof_path: path
+      });
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      updatePill("verifying");
+      $("refInput").value = "";
+      fileInput.value = "";
+      $("pmPayDetails").innerHTML = '<strong>Comprobante recibido</strong><p class="hint" style="margin:6px 0 0">Estamos verificando tu pago. La descarga se activará automáticamente.</p>';
+      $("sendProofBtn").hidden = true;
+      $("step1").textContent = "Pago reportado. Esperando verificación.";
+    }).catch(function (err) {
+      setError($("proofError"), err && err.message && err.message.indexOf("5 MB") !== -1 ? err.message : msgFor(err));
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = "YA PAGUÉ · ENVIAR REFERENCIA";
+    });
+  });
+
+  // -------------------------------------------------------------- crypto pay
+  $("payCryptoBtn").addEventListener("click", function () {
+    clearError($("cryptoError"));
+    if (!state.order) return;
+    var btn = $("payCryptoBtn");
+    btn.disabled = true;
+    btn.textContent = "ABRIENDO PASARELA…";
+    fetch(cfg.SUPABASE_URL + "/functions/v1/nowpayments-invoice", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ token: state.order.token })
+    }).then(function (r) {
+      return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+    }).then(function (res) {
+      if (res.ok && res.body && res.body.invoice_url) {
+        window.location.href = res.body.invoice_url;
+        return;
+      }
+      throw new Error((res.body && (res.body.error || res.body.message)) || "crypto_unavailable");
+    }).catch(function () {
+      setError($("cryptoError"), "El pago con cripto no está disponible ahora. Escríbenos por WhatsApp y lo gestionamos manualmente.");
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = "PAGAR CON CRIPTOMONEDAS →";
+    });
+  });
+
+  // ------------------------------------------------------------------ download
+  $("downloadBtn").addEventListener("click", function () { downloadPdf(false); });
+
+  function downloadPdf(auto) {
+    if (!state.order) return;
+    var btn = $("downloadBtn");
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "PREPARANDO DESCARGA…";
+    fetch(cfg.SUPABASE_URL + "/functions/v1/get-download", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ token: state.order.token })
+    }).then(function (r) {
+      return r.json().then(function (b) { return { ok: r.ok, body: b }; });
+    }).then(function (res) {
+      if (res.ok && res.body && res.body.url) {
+        window.location.href = res.body.url;
+        return;
+      }
+      throw new Error((res.body && res.body.message) || "no_url");
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = label;
+      var err = $("formError");
+      if (err) setError(err, "No pudimos generar la descarga. Escríbenos por WhatsApp con tu código " + state.order.code + ".");
+    });
+  }
+
+  $("newOrderBtn").addEventListener("click", function () {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    state.order = null;
+    $("orderResult").classList.remove("show");
+    $("orderForm").style.display = "block";
+    $("orderForm").reset();
+    $("refInput").value = "";
+    $("proofInput").value = "";
+    $("sendProofBtn").hidden = false;
+    $("downloadBtn").disabled = true;
+    $("downloadBtn").textContent = "DESCARGAR PDF";
+    $("sendProofBtn").textContent = "YA PAGUÉ · ENVIAR REFERENCIA";
+    document.getElementById("comprar").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // ---------------------------------------------------------------- bootstrap
+  updateTimer();
+  setInterval(updateTimer, 1000);
+  loadConfig();
+
+  // Enlace directo a un pedido existente: pedido.html?t=...
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("code")) {
+    $("name").value = params.get("name") || "";
+    $("email").value = params.get("email") || "";
+  }
+})();
 </script>
 </body>
 </html>

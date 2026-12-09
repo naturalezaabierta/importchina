@@ -2,11 +2,15 @@
 
 ## Estado actual (ya configurado)
 
+- Tienda publicada: **https://naturalezaabierta.github.io/importchina/**
+- Panel: **https://naturalezaabierta.github.io/importchina/admin/**
+- Consulta de pedidos: **https://naturalezaabierta.github.io/importchina/pedido.html**
 - Proyecto Supabase: **`hypcivovrhtaaqgxffxf`** (`https://hypcivovrhtaaqgxffxf.supabase.co`, us-east-1)
 - Esquema, RLS, buckets privados (`proofs`, `product`), tasa inicial (Bs 936,96) y PDF cargado.
 - Funciones desplegadas: `get-download`, `proof-upload`, `nowpayments-invoice`, `nowpayments-webhook`, `rate-bs`.
+- NOWPayments conectado (API key + IPN secret) y probado con factura real y webhook firmado.
 - Usuario administrador: **`usacelular2016@gmail.com`** (contraseña entregada en el chat; cámbiala en Ajustes → Seguridad).
-- Pendiente: publicar los archivos en GitHub Pages y cargar las claves de NOWPayments.
+- El PDF ya no está en el repositorio público: se entrega solo por Supabase Storage.
 
 Landing de venta del PDF (`index.html`), página de estado del pedido (`pedido.html`) y panel privado
 de administración (`admin/`). Todo estático en GitHub Pages, con Supabase como base de datos,

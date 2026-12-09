@@ -26,6 +26,7 @@ supabase/
   migrations/0001_init.sql        Esquema, RLS, funciones y buckets
   functions/get-download/         Enlaces firmados del PDF
   functions/proof-upload/         URL firmada para subir comprobantes
+  functions/send-delivery/        Correo con el enlace al aprobar
   functions/nowpayments-invoice/  Crear factura cripto
   functions/nowpayments-webhook/  Confirmar pago cripto (IPN)
   functions/rate-bs/              Traer tasa BCV y guardarla
@@ -136,6 +137,23 @@ window.CFS_CONFIG = {
 
 Subir `index.html`, `pedido.html`, `admin/`, `assets/`, `vendor/` al repositorio.
 GitHub Pages ya está activo en la rama `main`.
+
+## Correo de entrega
+
+Al aprobar un pago (o al confirmarse un pago cripto), la función `send-delivery` envía al comprador
+un correo con el enlace de descarga firmado (7 días). Soporta **Brevo**, **Resend** o SMTP.
+
+```bash
+supabase secrets set \
+  BREVO_API_KEY=xxxxx \
+  EMAIL_FROM=usacelular2016@gmail.com \
+  EMAIL_FROM_NAME="China Freight Secrets" \
+  SUPPORT_WHATSAPP=+584128925431
+```
+
+En Brevo: crear cuenta gratis (300 correos/día) → *Senders* → verificar el correo remitente →
+*SMTP & API* → API Keys → crear clave v3. Sin clave configurada, el panel muestra el error y el
+comprador puede descargar igual desde su página de pedido.
 
 ## Operación diaria
 
